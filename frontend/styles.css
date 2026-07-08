@@ -1,0 +1,450 @@
+/* MarketPulse AI - Premium Awwwards-Inspired Design System */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --bg-dark: #030712;
+    --card-bg: rgba(11, 15, 26, 0.45);
+    --card-border: rgba(255, 255, 255, 0.05);
+    
+    /* Neon Glows */
+    --accent-cyan: #38bdf8;
+    --accent-indigo: #818cf8;
+    --glow-cyan: 0 0 25px rgba(56, 189, 248, 0.15);
+    --glow-indigo: 0 0 25px rgba(129, 140, 248, 0.15);
+    
+    /* Market States */
+    --color-up: #10b981;
+    --color-up-glow: 0 0 25px rgba(16, 185, 129, 0.25);
+    
+    --color-down: #f43f5e;
+    --color-down-glow: 0 0 25px rgba(244, 63, 94, 0.25);
+    
+    --color-neutral: #64748b;
+    --color-neutral-glow: 0 0 20px rgba(100, 116, 139, 0.15);
+    
+    --text-primary: #ffffff;
+    --text-secondary: #94a3b8;
+    --text-muted: #4b5563;
+}
+
+/* Base application background with deep ambient lighting */
+.stApp {
+    background-color: var(--bg-dark) !important;
+    background-image: 
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(129, 140, 248, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 0%, #030712 100%) !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    color: var(--text-primary) !important;
+}
+
+/* Scrollbar customization */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.01);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Typography styles */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+}
+
+p, span, li, label, div {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+
+/* Custom premium gradient text */
+.gradient-title {
+    background: linear-gradient(135deg, #ffffff 0%, #a5f3fc 40%, #38bdf8 80%, #818cf8 100%);
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    display: inline-block;
+    font-weight: 800 !important;
+    font-size: 3.2rem !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.03em !important;
+    margin-bottom: 8px !important;
+}
+
+/* Entrance Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Cascade delays */
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+
+/* Glassmorphism Cards */
+.glass-card {
+    background: var(--card-bg) !important;
+    border: 1px solid var(--card-border) !important;
+    border-radius: 20px !important;
+    padding: 26px !important;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    margin-bottom: 22px !important;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s ease, box-shadow 0.5s ease !important;
+    animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.glass-card:hover {
+    transform: translateY(-4px) scale(1.002) !important;
+    border-color: rgba(56, 189, 248, 0.18) !important;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(56, 189, 248, 0.03) !important;
+}
+
+/* Dynamic State Cards - Result Glows */
+.result-card-up {
+    border-left: 5px solid var(--color-up) !important;
+    border-right: 1px solid rgba(16, 185, 129, 0.15) !important;
+    border-top: 1px solid rgba(16, 185, 129, 0.15) !important;
+    border-bottom: 1px solid rgba(16, 185, 129, 0.15) !important;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5), var(--color-up-glow) !important;
+    background: rgba(16, 185, 129, 0.03) !important;
+}
+.result-card-down {
+    border-left: 5px solid var(--color-down) !important;
+    border-right: 1px solid rgba(244, 63, 94, 0.15) !important;
+    border-top: 1px solid rgba(244, 63, 94, 0.15) !important;
+    border-bottom: 1px solid rgba(244, 63, 94, 0.15) !important;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5), var(--color-down-glow) !important;
+    background: rgba(244, 63, 94, 0.03) !important;
+}
+.result-card-neutral {
+    border-left: 5px solid var(--color-neutral) !important;
+    border-right: 1px solid rgba(100, 116, 139, 0.15) !important;
+    border-top: 1px solid rgba(100, 116, 139, 0.15) !important;
+    border-bottom: 1px solid rgba(100, 116, 139, 0.15) !important;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5), var(--color-neutral-glow) !important;
+    background: rgba(100, 116, 139, 0.03) !important;
+}
+
+/* Infinite Scrolling Stock Ticker */
+.ticker-wrap {
+    width: 100% !important;
+    overflow: hidden !important;
+    background: rgba(11, 15, 26, 0.6) !important;
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    border-radius: 14px !important;
+    padding: 12px 0 !important;
+    margin-bottom: 30px !important;
+    backdrop-filter: blur(12px) !important;
+    display: flex !important;
+    align-items: center !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2) !important;
+}
+
+.ticker-scroll {
+    display: inline-flex !important;
+    white-space: nowrap !important;
+    padding-left: 100% !important; /* Start offscreen */
+    animation: marquee 35s linear infinite !important;
+}
+
+.ticker-scroll:hover {
+    animation-play-state: paused !important;
+}
+
+.ticker-item {
+    display: inline-flex !important;
+    align-items: center !important;
+    margin-right: 50px !important;
+    font-size: 0.95rem !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    letter-spacing: 0.02em !important;
+}
+
+.ticker-name {
+    font-weight: 600 !important;
+    color: var(--text-primary) !important;
+    margin-right: 8px !important;
+}
+
+.ticker-value {
+    color: var(--text-primary) !important;
+    margin-right: 8px !important;
+}
+
+.ticker-change.up {
+    color: var(--color-up) !important;
+    font-weight: 700 !important;
+    text-shadow: 0 0 10px rgba(16, 185, 129, 0.3) !important;
+}
+
+.ticker-change.down {
+    color: var(--color-down) !important;
+    font-weight: 700 !important;
+    text-shadow: 0 0 10px rgba(244, 63, 94, 0.3) !important;
+}
+
+@keyframes marquee {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-100%, 0, 0); }
+}
+
+/* Market direction indicator pill stylings */
+.indicator-up {
+    color: var(--color-up) !important;
+    background: rgba(16, 185, 129, 0.1) !important;
+    border: 1px solid rgba(16, 185, 129, 0.3) !important;
+    padding: 8px 18px !important;
+    border-radius: 99px !important;
+    font-weight: 800 !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    display: inline-block !important;
+    box-shadow: var(--color-up-glow) !important;
+    letter-spacing: 0.05em !important;
+}
+
+.indicator-down {
+    color: var(--color-down) !important;
+    background: rgba(244, 63, 94, 0.1) !important;
+    border: 1px solid rgba(244, 63, 94, 0.3) !important;
+    padding: 8px 18px !important;
+    border-radius: 99px !important;
+    font-weight: 800 !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    display: inline-block !important;
+    box-shadow: var(--color-down-glow) !important;
+    letter-spacing: 0.05em !important;
+}
+
+.indicator-neutral {
+    color: var(--text-secondary) !important;
+    background: rgba(148, 163, 184, 0.08) !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+    padding: 8px 18px !important;
+    border-radius: 99px !important;
+    font-weight: 800 !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    display: inline-block !important;
+}
+
+/* Custom premium news card design */
+.news-card {
+    background: var(--card-bg) !important;
+    border: 1px solid var(--card-border) !important;
+    border-radius: 16px !important;
+    padding: 20px !important;
+    margin-bottom: 18px !important;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.news-card:hover {
+    transform: translateX(4px) !important;
+    border-color: rgba(56, 189, 248, 0.25) !important;
+    background: rgba(11, 15, 26, 0.6) !important;
+}
+
+.news-tag {
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    padding: 4px 10px !important;
+    border-radius: 6px !important;
+    display: inline-block;
+}
+
+.news-tag.sector {
+    color: #a7f3d0;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.news-tag.company {
+    color: #fde68a;
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.news-tag.source {
+    color: #bae6fd;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+/* Premium KPI metrics styling */
+.kpi-container {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+    gap: 20px !important;
+    margin-bottom: 25px !important;
+}
+
+.kpi-card {
+    background: rgba(10, 15, 30, 0.3) !important;
+    border: 1px solid rgba(255, 255, 255, 0.04) !important;
+    border-radius: 16px !important;
+    padding: 20px !important;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    text-align: center;
+}
+
+.kpi-card:hover {
+    background: rgba(10, 15, 30, 0.5) !important;
+    border-color: rgba(56, 189, 248, 0.15) !important;
+    transform: translateY(-2px) !important;
+}
+
+.kpi-label {
+    font-size: 0.85rem !important;
+    color: var(--text-secondary) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    margin-bottom: 6px !important;
+}
+
+.kpi-value {
+    font-size: 2.2rem !important;
+    font-weight: 700 !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    color: var(--text-primary) !important;
+    letter-spacing: -0.02em !important;
+    background: linear-gradient(135deg, #ffffff 60%, #bae6fd 100%);
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+.kpi-desc {
+    font-size: 0.75rem !important;
+    color: var(--text-muted) !important;
+    margin-top: 8px !important;
+}
+
+/* Custom button overrides */
+.stButton>button {
+    background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%) !important;
+    color: white !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 99px !important;
+    padding: 12px 28px !important;
+    font-weight: 600 !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    letter-spacing: 0.05em !important;
+    text-transform: uppercase !important;
+    font-size: 0.82rem !important;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    box-shadow: 0 4px 20px rgba(79, 70, 229, 0.15) !important;
+    width: auto !important;
+}
+
+.stButton>button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 30px rgba(79, 70, 229, 0.35), 0 0 15px rgba(56, 189, 248, 0.3) !important;
+    background: linear-gradient(135deg, #0369a1 0%, #4338ca 100%) !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Streamlit Input fields skinning */
+div[data-baseweb="textarea"], div[data-baseweb="input"], div[data-baseweb="select"] {
+    background-color: rgba(10, 15, 30, 0.5) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 12px !important;
+    transition: all 0.3s ease !important;
+}
+
+div[data-baseweb="textarea"]:focus-within, div[data-baseweb="input"]:focus-within, div[data-baseweb="select"]:focus-within {
+    border-color: rgba(56, 189, 248, 0.4) !important;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.1) !important;
+}
+
+/* Sidebar Styling Overrides */
+section[data-testid="stSidebar"] {
+    background-color: #02050c !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.04) !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stSidebarUserContent"] {
+    padding-top: 2rem !important;
+}
+
+/* Style radio choices like sleek navigation pills */
+div[data-testid="stRadio"] label {
+    background: rgba(255, 255, 255, 0.01) !important;
+    border: 1px solid rgba(255, 255, 255, 0.03) !important;
+    padding: 10px 16px !important;
+    border-radius: 10px !important;
+    margin-bottom: 8px !important;
+    transition: all 0.3s ease !important;
+    cursor: pointer !important;
+}
+
+div[data-testid="stRadio"] label:hover {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border-color: rgba(56, 189, 248, 0.15) !important;
+    padding-left: 20px !important;
+}
+
+div[data-testid="stRadio"] label[data-selected="true"] {
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.1) 0%, rgba(79, 70, 229, 0.1) 100%) !important;
+    border-color: rgba(56, 189, 248, 0.3) !important;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.05) !important;
+}
+
+div[data-testid="stRadio"] label[data-selected="true"] span {
+    color: var(--accent-cyan) !important;
+    font-weight: 600 !important;
+}
+
+/* Form border removal for glass aesthetic */
+form[key="prediction_form"] {
+    border: none !important;
+    background: none !important;
+    padding: 0 !important;
+}
+
+/* High impact alert banner */
+.alert-banner {
+    background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%) !important;
+    border: 1px solid rgba(239, 68, 68, 0.3) !important;
+    border-radius: 16px !important;
+    padding: 22px !important;
+    color: white !important;
+    box-shadow: 0 10px 30px rgba(220, 38, 38, 0.15), var(--color-down-glow) !important;
+    animation: pulse 2.5s infinite !important;
+    margin-bottom: 25px !important;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 10px 30px rgba(220, 38, 38, 0.15), 0 0 15px rgba(244, 63, 94, 0.1);
+        border-color: rgba(239, 68, 68, 0.3);
+    }
+    50% {
+        box-shadow: 0 12px 35px rgba(220, 38, 38, 0.25), 0 0 25px rgba(244, 63, 94, 0.2);
+        border-color: rgba(239, 68, 68, 0.5);
+    }
+    100% {
+        box-shadow: 0 10px 30px rgba(220, 38, 38, 0.15), 0 0 15px rgba(244, 63, 94, 0.1);
+        border-color: rgba(239, 68, 68, 0.3);
+    }
+}
