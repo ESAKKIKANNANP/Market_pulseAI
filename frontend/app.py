@@ -110,7 +110,7 @@ def delete_portfolio_api(item_id):
 def check_backend_status():
     """Checks the health of the FastAPI backend."""
     try:
-        response = requests.get(f"{BACKEND_URL}/health", timeout=2)
+        response = requests.get(f"{BACKEND_URL}/health", timeout=10)
         if response.status_code == 200:
             return True, response.json()
     except Exception:
@@ -119,7 +119,7 @@ def check_backend_status():
 
 def get_market_condition_api():
     try:
-        response = requests.get(f"{BACKEND_URL}/market-condition", timeout=3)
+        response = requests.get(f"{BACKEND_URL}/market-condition", timeout=25)
         if response.status_code == 200:
             return response.json()
     except Exception:
@@ -128,7 +128,7 @@ def get_market_condition_api():
 
 def suggest_stocks_api(theme):
     try:
-        response = requests.get(f"{BACKEND_URL}/suggest-stocks?theme={theme}", timeout=3)
+        response = requests.get(f"{BACKEND_URL}/suggest-stocks?theme={theme}", timeout=15)
         if response.status_code == 200:
             return response.json().get("suggestions", [])
     except Exception:
