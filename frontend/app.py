@@ -143,7 +143,7 @@ def predict_stock_impact_api(news_text: str, stock_symbol: str, sector: str = "G
         "sector": sector
     }
     try:
-        response = requests.post(f"{BACKEND_URL}/predict-stock", json=payload, timeout=20)
+        response = requests.post(f"{BACKEND_URL}/predict-stock", json=payload, timeout=120)
         if response.status_code == 200:
             return response.json()
         else:
