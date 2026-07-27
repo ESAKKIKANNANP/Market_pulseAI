@@ -43,6 +43,8 @@ class VectorStoreManager:
         Loads the SentenceTransformer model or falls back to FallbackEmbedder.
         """
         try:
+            if not settings.USE_FINBERT:
+                raise RuntimeError("Low memory mode enabled (USE_FINBERT=false). Skipping sentence-transformers.")
             from sentence_transformers import SentenceTransformer
             logger.info("Loading SentenceTransformer model 'all-MiniLM-L6-v2'...")
             self.model = SentenceTransformer("all-MiniLM-L6-v2")
