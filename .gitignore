@@ -2,10 +2,10 @@
 __pycache__/
 *.pyc
 .env
-vectorstore/*.index
-vectorstore/*.pkl
-models/
-datasets/
-data/
+# vectorstore/*.index
+# vectorstore/*.pkl
+# models/
+# datasets/
+# data/
 .ipynb_checkpoints/
 .DS_Store
