@@ -25,14 +25,14 @@ COPY models/ ./models/
 COPY vectorstore/ ./vectorstore/
 COPY scripts/ ./scripts/
 
-# --- BACKEND SERVICE TARGET ---
-FROM base AS backend
-EXPOSE 8000
-ENV PYTHONPATH=/app
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
-
 # --- FRONTEND SERVICE TARGET ---
 FROM base AS frontend
 EXPOSE 8501
 ENV PYTHONPATH=/app
 CMD ["streamlit", "run", "frontend/app.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
+
+# --- BACKEND SERVICE TARGET ---
+FROM base AS backend
+EXPOSE 8000
+ENV PYTHONPATH=/app
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
