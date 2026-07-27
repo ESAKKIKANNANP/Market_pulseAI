@@ -128,9 +128,9 @@ def build_dataset():
     """
     Builds the historical dataset.
     """
-    # Run dates: last 2 years
+    # Run dates: last 10 years
     end_date = datetime.now().strftime("%Y-%m-%d")
-    start_date = (datetime.now() - timedelta(days=730)).strftime("%Y-%m-%d")
+    start_date = (datetime.now() - timedelta(days=3650)).strftime("%Y-%m-%d")
     
     df_prices = fetch_index_data(start_date, end_date)
     

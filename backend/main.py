@@ -227,7 +227,9 @@ class StockTickerData(BaseModel):
     change: float
     pct_change: float
 
-from datetime import datetime
+from datetime import datetime, timezone
+
+_utcnow = lambda: datetime.now(timezone.utc).replace(tzinfo=None)
 
 class PredictionHistoryItem(BaseModel):
     id: int
@@ -297,45 +299,71 @@ def health_check(db: Session = Depends(get_db)):
     )
 
 @app.get("/latest-news", response_model=List[NewsItem], tags=["News"])
-def get_latest_news(db: Session = Depends(get_db), limit: int = 15, keywords: Optional[str] = None):
+def get_latest_news(db: Session = Depends(get_db), limit: int = 30, keywords: Optional[str] = None):
     """
-    Fetches latest financial news articles, saves them to the DB, and returns them.
+    Fetches latest financial news from 15+ global RSS sources (BBC, Reuters, CNBC,
+    Economic Times, Times of India, Moneycontrol, etc.), persists to DB with
+    3-layer deduplication, and returns the most recent articles.
     """
+    from sqlalchemy.exc import IntegrityError
+
     try:
         kw_list = [k.strip() for k in keywords.split(",")] if keywords else None
-        articles = news_fetcher.fetch_all_categories(page_size=3, keywords=kw_list)
+        articles = news_fetcher.fetch_all_categories(page_size=5, keywords=kw_list)
         saved_articles = []
-        
+
         for art in articles[:limit]:
-            # Save to DB if not exists
-            existing = db.query(NewsArticleDB).filter(NewsArticleDB.headline == art["headline"]).first()
+            headline = art.get("headline", "").strip()
+            if not headline:
+                continue
+
+            # Layer 3 dedup: DB UNIQUE constraint on headline
+            # Use try/except IntegrityError for thread-safe upsert
+            existing = db.query(NewsArticleDB).filter(
+                NewsArticleDB.headline == headline
+            ).first()
+
             if not existing:
                 db_art = NewsArticleDB(
-                    headline=art["headline"],
-                    article=art["article"],
-                    source=art["source"],
-                    publication_time=art["publication_time"],
-                    companies=art["companies"],
-                    sectors=art["sectors"]
+                    headline=headline,
+                    article=art.get("article", ""),
+                    source=art.get("source", "Unknown"),
+                    url=art.get("url") or None,
+                    source_country=art.get("source_country", "XX"),
+                    publication_time=art.get("publication_time", _utcnow()),
+                    companies=art.get("companies", "None"),
+                    sectors=art.get("sectors", "General"),
                 )
-                db.add(db_art)
-                db.commit()
-                db.refresh(db_art)
+                try:
+                    db.add(db_art)
+                    db.commit()
+                    db.refresh(db_art)
+                except IntegrityError:
+                    db.rollback()
+                    # Another thread already inserted it — fetch it
+                    existing = db.query(NewsArticleDB).filter(
+                        NewsArticleDB.headline == headline
+                    ).first()
+                    if existing:
+                        db_art = existing
+                    else:
+                        continue
             else:
                 db_art = existing
-                
+
             saved_articles.append(NewsItem(
                 headline=db_art.headline,
                 article=db_art.article or "",
                 source=db_art.source or "Unknown",
                 publication_time=db_art.publication_time.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 companies=db_art.companies or "None",
-                sectors=db_art.sectors or "General"
+                sectors=db_art.sectors or "General",
             ))
-            
+
         return saved_articles
+
     except Exception as e:
-        logger.error(f"Error fetching latest news: {e}")
+        logger.error(f"Error fetching latest news: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to fetch news: {str(e)}"
@@ -433,7 +461,23 @@ def analyze_category(request: AnalyzeRequest, db: Session = Depends(get_db)):
     and returns a summary report.
     """
     try:
-        raw_news = news_fetcher.get_mock_news(request.keyword, count=4)
+        # ✅ BUG FIX: Use live RSS news filtered by keyword, not mock data.
+        # First try live scraped articles, fall back to mock only if empty.
+        live_articles = news_fetcher.fetch_all_categories(
+            page_size=10, keywords=[request.keyword]
+        )
+        if live_articles:
+            # Convert live articles to the format expected below
+            raw_news = [
+                {
+                    "title": a["headline"],
+                    "description": a.get("article", ""),
+                    "source": a.get("source", "Unknown"),
+                }
+                for a in live_articles[:5]
+            ]
+        else:
+            raw_news = news_fetcher.get_mock_news(request.keyword, count=4)
         predictions = []
         
         for art in raw_news:
@@ -509,13 +553,35 @@ def predict_stock_impact(request: StockPredictRequest, db: Session = Depends(get
         headline = request.news_text
         
         if not headline or headline.strip() == "":
-            logger.info(f"No news provided for {stock_symbol}, fetching latest trending news...")
-            # Auto fetch news for this stock
-            fetched_articles = news_fetcher.fetch_all_categories(page_size=1, keywords=[stock_symbol])
-            if fetched_articles:
-                headline = fetched_articles[0]["headline"] + ". " + fetched_articles[0]["article"]
+            logger.info(
+                f"No news text provided for {stock_symbol} — "
+                f"fetching stock-specific news from RSS sources..."
+            )
+            # ✅ BUG FIX: Use get_news_for_stock() which searches by real company
+            # name keywords (e.g. "reliance", "ril") — NOT the ticker symbol string.
+            # The old code used keywords=["RELIANCE"] which never matched any headline.
+            stock_articles = news_fetcher.get_news_for_stock(
+                stock_symbol=stock_symbol,
+                max_articles=5,
+            )
+            if stock_articles:
+                # Combine top 3 headlines for richer context
+                combined_headlines = " | ".join(
+                    a["headline"] for a in stock_articles[:3]
+                )
+                combined_bodies = " ".join(
+                    a.get("article", "")[:300] for a in stock_articles[:3]
+                )
+                headline = combined_headlines + ". " + combined_bodies
+                logger.info(
+                    f"[{stock_symbol}] Using {len(stock_articles)} matched articles: "
+                    f"{stock_articles[0]['source']}, ..."
+                )
             else:
-                headline = f"Market observers report normal trading activity for {stock_symbol} today."
+                headline = (
+                    f"No specific news found for {stock_symbol} today. "
+                    f"Market conditions appear normal for this stock."
+                )
 
         
         # 1. Fetch live metrics & prior days metrics using yfinance

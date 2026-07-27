@@ -1,27 +1,50 @@
+"""
+sentiment.py
+------------
+FinBERT-based sentiment analyzer with TextBlob lexicon fallback.
+
+Bug fix: pipeline() with return_all_scores=True returns List[List[Dict]],
+so results[0] gives the inner list of label dicts — iterate over that.
+"""
+
 import logging
 from typing import Dict
 from backend.config import settings
 
 logger = logging.getLogger("sentiment")
 
+
 class FinBERTSentiment:
     """
     Wrapper for ProsusAI/finbert sentiment analysis model.
+    Falls back to a rule-based lexicon analyzer when FinBERT is unavailable.
     """
+
     def __init__(self):
         self.pipeline = None
         if settings.USE_FINBERT:
             self._load_model()
         else:
-            logger.info("FinBERT disabled in config. Using fallback analyzer.")
+            logger.info("FinBERT disabled in config. Using lexicon fallback analyzer.")
 
     def _load_model(self):
         try:
-            from transformers import AutoTokenizer, AutoModelForSequenceClassification, pipeline
+            from transformers import (
+                AutoTokenizer,
+                AutoModelForSequenceClassification,
+                pipeline as hf_pipeline,
+            )
             logger.info("Loading FinBERT tokenizer and model (ProsusAI/finbert)...")
             tokenizer = AutoTokenizer.from_pretrained("ProsusAI/finbert")
             model = AutoModelForSequenceClassification.from_pretrained("ProsusAI/finbert")
-            self.pipeline = pipeline("sentiment-analysis", model=model, tokenizer=tokenizer, return_all_scores=True)
+            # return_all_scores=True → output shape: List[List[Dict]]
+            # e.g. [[{"label":"positive","score":0.9}, {"label":"negative",...}, ...]]
+            self.pipeline = hf_pipeline(
+                "sentiment-analysis",
+                model=model,
+                tokenizer=tokenizer,
+                top_k=None,
+            )
             logger.info("FinBERT model loaded successfully.")
         except Exception as e:
             logger.warning(
@@ -32,22 +55,32 @@ class FinBERTSentiment:
 
     def analyze(self, text: str) -> Dict[str, float]:
         """
-        Analyzes text sentiment and returns a dictionary of positive, negative, and neutral scores.
-        Scores sum up to ~1.0.
+        Analyzes text sentiment.
+        Returns {"positive": float, "negative": float, "neutral": float},
+        values approximately sum to 1.0.
         """
         if self.pipeline:
             try:
-                # Truncate text to fit max length of BERT (512 tokens)
-                truncated_text = text[:1500]
-                results = self.pipeline(truncated_text)[0]
-                
+                # Truncate to ~512 tokens (≈ 1500 chars is a safe proxy)
+                truncated = text[:1500] if text else ""
+
+                # pipeline output with return_all_scores=True:
+                #   [ [{"label": "positive", "score": 0.91}, ...] ]
+                #   ↑ outer list = batch, inner list = all labels
+                raw_output = self.pipeline(truncated)
+
+                # raw_output is List[List[Dict]] for a single input
+                label_scores = raw_output[0]  # inner list for the first (only) input
+
                 scores = {"positive": 0.0, "negative": 0.0, "neutral": 0.0}
-                for res in results:
-                    label = res["label"].lower()
-                    score = float(res["score"])
+                for item in label_scores:
+                    label = item["label"].lower()
+                    score = float(item["score"])
                     if label in scores:
                         scores[label] = score
+
                 return scores
+
             except Exception as e:
                 logger.error(f"Error during FinBERT prediction: {e}. Running fallback.")
 
@@ -55,49 +88,51 @@ class FinBERTSentiment:
 
     def fallback_analyze(self, text: str) -> Dict[str, float]:
         """
-        A rule-based lexicon sentiment analyzer tailored for financial headlines.
-        Returns positive, negative, and neutral scores.
+        Rule-based lexicon sentiment analyzer tuned for financial headlines.
+        Returns positive, negative, and neutral scores summing to ~1.0.
         """
-        text_lower = text.lower()
-        
-        # Financial keywords weights
-        pos_words = [
-            "surge", "beat", "growth", "rise", "rally", "upgrade", "profit", 
-            "record", "acceleration", "expansion", "easing", "gain", "optimistic",
-            "cut", "lower rates", "deal", "rebound", "boost"
-        ]
-        
-        neg_words = [
-            "hike", "spike", "drop", "decline", "plunge", "war", "tariff", 
-            "conflict", "selloff", "miss", "slowdown", "compression", "risk", 
-            "contraction", "inflation", "deficit", "tensions", "collapse", 
-            "pressure", "falling", "warnings", "unemployment"
-        ]
-        
-        pos_count = sum(text_lower.count(word) for word in pos_words)
-        neg_count = sum(text_lower.count(word) for word in neg_words)
-        
-        total = pos_count + neg_count
-        
-        if total == 0:
-            # Neutral baseline
+        if not text:
             return {"positive": 0.15, "negative": 0.15, "neutral": 0.70}
-            
+
+        text_lower = text.lower()
+
+        pos_words = [
+            "surge", "beat", "growth", "rise", "rally", "upgrade", "profit",
+            "record", "acceleration", "expansion", "easing", "gain", "optimistic",
+            "cut rates", "lower rates", "deal", "rebound", "boost", "outperform",
+            "strong", "recovery", "positive", "high", "approve", "dividend",
+            "increase", "stable", "confidence", "bullish", "exceed", "improve",
+        ]
+
+        neg_words = [
+            "hike", "spike", "drop", "decline", "plunge", "war", "tariff",
+            "conflict", "selloff", "miss", "slowdown", "compression", "risk",
+            "contraction", "inflation", "deficit", "tensions", "collapse",
+            "pressure", "falling", "warning", "unemployment", "loss", "cut",
+            "downgrade", "weak", "recession", "sanction", "ban", "crisis",
+            "concern", "uncertainty", "bearish", "slump", "default", "debt",
+        ]
+
+        pos_count = sum(1 for w in pos_words if w in text_lower)
+        neg_count = sum(1 for w in neg_words if w in text_lower)
+
+        total = pos_count + neg_count
+
+        if total == 0:
+            return {"positive": 0.15, "negative": 0.15, "neutral": 0.70}
+
         pos_ratio = pos_count / total
         neg_ratio = neg_count / total
-        
-        # Introduce a confidence scale
-        scale = min(total * 0.25, 0.90)  # Max confidence from lexical cues
-        
+
+        # Scale confidence by how many keywords triggered (capped at 0.90)
+        scale = min(total * 0.20, 0.85)
+
         pos_score = round(pos_ratio * scale, 3)
         neg_score = round(neg_ratio * scale, 3)
-        neu_score = round(1.0 - (pos_score + neg_score), 3)
-        
-        return {
-            "positive": pos_score,
-            "negative": neg_score,
-            "neutral": neu_score
-        }
+        neu_score = round(max(0.0, 1.0 - pos_score - neg_score), 3)
+
+        return {"positive": pos_score, "negative": neg_score, "neutral": neu_score}
+
 
 # Singleton instance
 sentiment_analyzer = FinBERTSentiment()
